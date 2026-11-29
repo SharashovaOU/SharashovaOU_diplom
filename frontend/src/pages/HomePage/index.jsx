@@ -1,130 +1,134 @@
-import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import { fetchUsers, createUser, deleteUser } from '../../api/users'
-import Button from '../../components/Button/Button'
+import { Link } from 'react-router-dom';
 
-function HomePage() {
-  const [users, setUsers] = useState([])
-  const [nickname, setNickname] = useState('')
-  const [password, setPassword] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    loadUsers()
-  }, [])
-
-  const loadUsers = async () => {
-    try {
-      setLoading(true)
-      const data = await fetchUsers()
-      setUsers(data)
-      setError('')
-    } catch (err) {
-      setError('Ошибка при загрузке пользователей')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    try {
-      await createUser({ nickname, password })
-      setNickname('')
-      setPassword('')
-      loadUsers() 
-    } catch (err) {
-      setError(err.response?.data?.detail || 'Ошибка при создании пользователя')
-    }
-  }
-
-  const handleDelete = async (id, userNickname) => {
-    
-    if (!window.confirm(`Вы уверены, что хотите удалить пользователя "${userNickname}"?`)) {
-      return
-    }
-
-    try {
-      await deleteUser(id)
-      loadUsers() 
-    } catch (err) {
-      setError('Ошибка при удалении пользователя')
-    }
-  }
-
+export default function HomePage() {
   return (
-    <div>
-      <h2>Управление пользователями</h2>
-      
-      {error && <p style={{ color: 'red', marginBottom: '1rem' }}>{error}</p>}
-      
-      {}
-      <form onSubmit={handleSubmit} style={{ marginBottom: '2rem', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-        <input 
-          type="text" 
-          placeholder="Никнейм" 
-          value={nickname} 
-          onChange={(e) => setNickname(e.target.value)} 
-          required 
-        />
-        <input 
-          type="password" 
-          placeholder="Пароль" 
-          value={password} 
-          onChange={(e) => setPassword(e.target.value)} 
-          required 
-        />
-        <Button type="submit" disabled={loading}>
-          {loading ? 'Создание...' : 'Добавить'}
-        </Button>
-      </form>
+    <div style={{
+      fontFamily: "'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+      background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)', // Красивый градиентный фон
+      minHeight: '100vh',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      padding: '40px 20px'
+    }}>
+     
+      {/* Главный блок */}
+      <header style={{
+        textAlign: 'center',
+        maxWidth: '800px',
+        width: '100%',
+        backgroundColor: 'rgba(255, 255, 255, 0.85)', // Полупрозрачная белая карточка
+        padding: '50px 30px',
+        borderRadius: '20px',
+        boxShadow: '0 10px 30px rgba(0,0,0,0.1)', // Мягкая тень
+        marginBottom: '40px'
+      }}>
+        <h1 style={{
+          fontSize: '3rem',
+          color: '#2c3e50',
+          margin: '0 0 10px 0',
+          fontWeight: '800',
+          letterSpacing: '-1px'
+        }}>
+          Лаврова Екатерина 
+        </h1>
+        <h3 style={{
+          fontSize: '1.5rem',
+          color: '#3498db',
+          margin: '0 0 20px 0',
+          fontWeight: '600'
+        }}>
+          Частный преподаватель
+        </h3>
+        <p style={{
+          fontSize: '1.1rem',
+          color: '#7f8c8d',
+          lineHeight: '1.6',
+          marginBottom: '30px',
+          maxWidth: '600px',
+          margin: '0 auto 30px auto'
+        }}>
+          Помогу вашему ребенку подготовиться к школе, освоить скорочтение и исправить почерк. Индивидуальный подход и современные методики обучения.
+        </p>
+       
+        <Link
+          to="/login"
+          style={{
+            display: 'inline-block',
+            padding: '15px 40px',
+            background: 'linear-gradient(to right, #4facfe 0%, #00f2fe 100%)', // Градиентная кнопка
+            color: '#fff',
+            textDecoration: 'none',
+            borderRadius: '30px',
+            fontSize: '1.2rem',
+            fontWeight: 'bold',
+            boxShadow: '0 4px 15px rgba(79, 172, 254, 0.4)', // Свечение кнопки
+            transition: 'transform 0.2s', // Плавная анимация при наведении
+          }}
+        >
+          Записаться на урок
+        </Link>
+      </header>
 
-      {}
-      <h3>Список ({users.length})</h3>
-      {users.length === 0 ? (
-        <p>Пользователей пока нет. Добавьте первого!</p>
-      ) : (
-        <ul style={{ listStyle: 'none', padding: 0 }}>
-          {users.map((user) => (
-            <li 
-              key={user.id} 
-              style={{ 
-                display: 'flex', 
-                justifyContent: 'space-between', 
-                alignItems: 'center', 
-                padding: '10px', 
-                borderBottom: '1px solid #eee' 
-              }}
-            >
-              <div>
-                <strong>{user.nickname}</strong> 
-                <span style={{ color: '#888', marginLeft: '10px' }}>(ID: {user.id})</span>
-              </div>
-              
-              <div style={{ display: 'flex', gap: '10px' }}>
-                {}
-                <Link to={`/users/${user.id}`}>
-                  <Button type="button" style={{ backgroundColor: '#17a2b8' }}>
-                    Просмотр
-                  </Button>
-                </Link>
-                
-                {}
-                <Button 
-                  type="button" 
-                  onClick={() => handleDelete(user.id, user.nickname)}
-                  style={{ backgroundColor: '#dc3545' }}
-                >
-                  Удалить
-                </Button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+      {/* Блок с услугами */}
+      <section style={{ maxWidth: '900px', width: '100%' }}>
+        <h2 style={{
+          textAlign: 'center',
+          fontSize: '2rem',
+          color: '#2c3e50',
+          marginBottom: '30px'
+        }}>
+          Мои предметы и услуги
+        </h2>
+       
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', // Сетка для карточек
+          gap: '20px'
+        }}>
+          {/* Карточка 1 */}
+          <div style={{
+            backgroundColor: 'white',
+            padding: '30px',
+            borderRadius: '15px',
+            boxShadow: '0 5px 15px rgba(0,0,0,0.05)',
+            textAlign: 'center',
+            borderTop: '4px solid #3498db'
+          }}>
+            <h4 style={{ fontSize: '1.2rem', color: '#2c3e50', marginTop: 0 }}>Скорочтение</h4>
+            <p style={{ color: '#7f8c8d', margin: '10px 0' }}>Для детей от 4 до 12 лет</p>
+            <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#2980b9' }}>800 ₽ <span style={{ fontSize: '1rem', color: '#7f8c8d', fontWeight: 'normal' }}>/ 60 мин</span></div>
+          </div>
+
+          {/* Карточка 2 */}
+          <div style={{
+            backgroundColor: 'white',
+            padding: '30px',
+            borderRadius: '15px',
+            boxShadow: '0 5px 15px rgba(0,0,0,0.05)',
+            textAlign: 'center',
+            borderTop: '4px solid #9b59b6'
+          }}>
+            <h4 style={{ fontSize: '1.2rem', color: '#2c3e50', marginTop: 0 }}>Подготовка к школе</h4>
+            <p style={{ color: '#7f8c8d', margin: '10px 0' }}>Групповое занятие 6-7 лет</p>
+            <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#8e44ad' }}>600 ₽ <span style={{ fontSize: '1rem', color: '#7f8c8d', fontWeight: 'normal' }}>/ 60 мин</span></div>
+          </div>
+
+          {/* Карточка 3 */}
+          <div style={{
+            backgroundColor: 'white',
+            padding: '30px',
+            borderRadius: '15px',
+            boxShadow: '0 5px 15px rgba(0,0,0,0.05)',
+            textAlign: 'center',
+            borderTop: '4px solid #e67e22'
+          }}>
+            <h4 style={{ fontSize: '1.2rem', color: '#2c3e50', marginTop: 0 }}>Письмо и почерк</h4>
+            <p style={{ color: '#7f8c8d', margin: '10px 0' }}>Коррекция почерка с 6 лет</p>
+            <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#d35400' }}>800 ₽ <span style={{ fontSize: '1rem', color: '#7f8c8d', fontWeight: 'normal' }}>/ 60 мин</span></div>
+          </div>
+        </div>
+      </section>
     </div>
-  )
+  );
 }
-
-export default HomePage
